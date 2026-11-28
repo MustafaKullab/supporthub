@@ -1,5 +1,13 @@
 const STATUS = require("../constants/httpStatus");
-const { createEmployee , verifyAccountSrv , loginUserServ , refreshTokensSrv, resendVerificationSrv , forgotPasswordSrv , resetPasswordSrv } = require("../services/authServices");
+const {
+  createEmployee,
+  verifyAccountSrv,
+  loginUserServ,
+  refreshTokensSrv,
+  resendVerificationSrv,
+  forgotPasswordSrv,
+  resetPasswordSrv,
+} = require("../services/authServices");
 const {
   createAccessToken,
   createRefreshToken,
@@ -13,53 +21,60 @@ const signupUser = async (req, res) => {
 
   const user = await createEmployee({ name, email, password, avatar });
 
-  return res
-    .status(STATUS.CREATED)
-    .json({
-      success: true,
-      data: {user: {id: user._id, name: user.name, email: user.email, avatar: user.avatar }},
-    });
+  return res.status(STATUS.CREATED).json({
+    success: true,
+    data: {
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      },
+    },
+  });
 };
 
+const verifyAccount = async (req, res) => {
+  const { email, code } = req.body;
 
+  await verifyAccountSrv({ email, code });
 
-const verifyAccount = async (req,res) => {
-  const {email , code} = req.body;
+  return res.status(STATUS.OK).json({ success: true });
+};
 
-  await verifyAccountSrv({email,code});
-
-  return res.status(STATUS.OK).json({success: true});
-}
-
-
-const resendVerification = async (req,res) => {
-  const {email} = req.body;
+const resendVerification = async (req, res) => {
+  const { email } = req.body;
 
   await resendVerificationSrv(email);
 
-  return res.status(STATUS.OK).json({success: true , message: "If eligible, a verification code will be sent"});
-}
+  return res.status(STATUS.OK).json({
+    success: true,
+    message: "If eligible, a verification code will be sent",
+  });
+};
 
-const forgotPassword = async (req,res)=> {
-  const {email} = req.body;
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
 
   await forgotPasswordSrv(email);
 
-  return res.status(STATUS.OK).json({success: true , message: "If eligible, a reset password code will be sent"});
-}
+  return res.status(STATUS.OK).json({
+    success: true,
+    message: "If eligible, a reset password code will be sent",
+  });
+};
 
+const resetPassword = async (req, res) => {
+  const { email, code, newPassword } = req.body;
 
-const resetPassword = async (req,res) => {
-  const {email , code , newPassword} = req.body;
+  await resetPasswordSrv(email, code, newPassword);
+  return res.status(STATUS.OK).json({ success: true });
+};
 
-  await resetPasswordSrv(email , code , newPassword);
-  return res.status(STATUS.OK).json({success: true});
-}
+const loginUser = async (req, res) => {
+  const { email, password } = req.body;
 
-const loginUser = async (req,res) => {
-    const {email , password} = req.body;
-
-    const user = await loginUserServ({email , password});
+  const user = await loginUserServ({ email, password });
 
   const accessToken = createAccessToken(user._id);
   const refreshToken = createRefreshToken(user._id);
@@ -77,29 +92,48 @@ const loginUser = async (req,res) => {
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
-  return res.status(STATUS.OK).json({success: true , data:{user}});
-}
+  return res.status(STATUS.OK).json({ success: true, data: { user } });
+};
 
+const refreshTokens = async (req, res) => {
+  const { refreshToken } = req.cookies;
 
-const refreshTokens = async (req,res) => {
-  const {refreshToken} = req.cookies;
+  const { accessToken, user } = await refreshTokensSrv(refreshToken);
 
-  const accessToken = await refreshTokensSrv(refreshToken);
+  if (accessToken) {
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: production,
+      sameSite: production ? "none" : "lax",
+      maxAge: 15 * 60 * 1000,
+    });
 
-  if(accessToken){
-    res.cookie("accessToken" , accessToken , {httpOnly: true , secure: production , sameSite: production ? "none" : "lax", maxAge: 15 * 60 * 1000});    
-    
-    return res.status(STATUS.OK).json({success: true});
+    return res.status(STATUS.OK).json({ success: true, data: { user } });
   }
-}
+};
 
+const logoutUser = async (req, res) => {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: production,
+    sameSite: production ? "none" : "lax",
+  });
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: production,
+    sameSite: production ? "none" : "lax",
+  });
 
-const logoutUser = async (req,res) => {
-  res.clearCookie("accessToken" , {httpOnly: true , secure: production ,sameSite: production ? "none" : "lax"});
-  res.clearCookie("refreshToken" , {httpOnly: true , secure: production ,sameSite: production ? "none" : "lax"});
+  return res.status(STATUS.OK).json({ success: true });
+};
 
-
-  return res.status(STATUS.OK).json({success: true});
-}
-
-module.exports = {signupUser , verifyAccount , resendVerification , forgotPassword , resetPassword , loginUser , refreshTokens , logoutUser};
+module.exports = {
+  signupUser,
+  verifyAccount,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+  loginUser,
+  refreshTokens,
+  logoutUser,
+};

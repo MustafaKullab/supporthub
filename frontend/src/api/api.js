@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'axios'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -7,41 +7,68 @@ const api = axios.create({
 
 api.interceptors.response.use(
   (response) => response,
+
   async (error) => {
     const originalRequest = error.config
 
-    // Login استثناء لمسار
-    // لأنه لو المستخدم كتب كلمة مرور خاطئة ورجع 401، ما بدنا نحاول نجدّد الجلسة.
-    if(originalRequest?.url?.includes("/auth/login")){
-      return Promise.reject(error);
+    const url = originalRequest?.url || ''
+
+    // طلبات المصادقة العامة لا تحتاج محاولة تجديد
+    const excludedRoutes = [
+      '/auth/login',
+      '/auth/signup',
+      '/auth/verify',
+      '/auth/resend-verification',
+      '/auth/forgot-password',
+      '/auth/reset-password',
+      '/auth/refresh',
+      '/auth/logout',
+    ]
+
+    const isExcluded = excludedRoutes.some((route) => url.includes(route))
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      isExcluded
+    ) {
+      return Promise.reject(error)
     }
 
-    if (error?.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true; // لعدم تكرار التحديث في كل مرّة
+    originalRequest._retry = true
 
-      /*
-      وليش استعملنا
-      axios.post العادي لطلب Refresh،
-      api.post مش ؟
-      Refresh  حتى طلب الـ
-      Interceptor  نفسه ما يدخل في نفس
-      لو فشل، ويعمل حلقة تجديد متكررة.
-      */
-
+    try {
+      // محاولة تجديد Access Token
       await axios.post(
         `${import.meta.env.VITE_API_URL}/auth/refresh`,
         {},
         { withCredentials: true },
-      );
+      )
+    } catch (refreshError) {
+      // هل السيرفر أكد أن جلسة التجديد غير صالحة؟
+      const status = refreshError.response?.status
 
-      // بعد نجاح النحديث اعد تنفيذ الطلب اللي فشل نفسه
-      return api(originalRequest);
+      if (status === 401 || status === 403) {
+        const { useAuthStore } = await import('@/stores/authStore')
+        const { default: router } = await import('@/router')
+
+        const authStore = useAuthStore()
+
+        // Pinia حذف المستخدم من
+        authStore.clearSession()
+
+        // تحويله لتسجيل الدخول إذا كان داخل صفحة محمية
+        if (router.currentRoute.value.meta.requiresAuth) {
+          await router.replace({ name: 'Login' })
+        }
+      }
+
+      return Promise.reject(refreshError)
     }
+    // إعادة الطلب الأصلي بعد نجاح التجديد
+    return api(originalRequest)
+  },
+)
 
-    return Promise.reject(error);
-
-},
-);
-
-
-export default api;
+export default api

@@ -190,8 +190,7 @@ const forgotPasswordSrv = async (email) => {
 
   let elapsed = now - employee.resetPasswordCodeLastSentAt;
 
-  if (employee.resetPasswordCodeLastSentAt && elapsed < 60 * 1000)
-    return;
+  if (employee.resetPasswordCodeLastSentAt && elapsed < 60 * 1000) return;
 
   // فحص نافذة اعادة الارسال المحاولات
   elapsed = now - employee.resetPasswordCodeWindowStartAt;
@@ -200,8 +199,7 @@ const forgotPasswordSrv = async (email) => {
     employee.resetPasswordCodeWindowStartAt = new Date();
     employee.resetPasswordCodeResendCount = 0;
   } else {
-    if (employee.resetPasswordCodeResendCount >= 5)
-      return;
+    if (employee.resetPasswordCodeResendCount >= 5) return;
 
     employee.resetPasswordCodeResendCount++;
   }
@@ -213,7 +211,7 @@ const forgotPasswordSrv = async (email) => {
   employee.resetPasswordCodeExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
   employee.resetPasswordCodeLastSentAt = new Date();
   employee.resetPasswordCodeAttempts = 0;
-  
+
   try {
     await employee.save();
   } catch (error) {
@@ -228,7 +226,7 @@ const forgotPasswordSrv = async (email) => {
       text: `كود تغيير كلمة مرورك هو : ${resetPasswordCode}`,
     });
   } catch (error) {
-      console.error("Password reset email sending failed");
+    console.error("Password reset email sending failed");
   }
 
   return employee;
@@ -250,13 +248,14 @@ const resetPasswordOnce = async (email, code, newPassword) => {
 
   const employee = await findEmployee(email);
 
-  if(!employee || !employee.isVerified || !employee.resetPasswordCode) throw(createError(STATUS.BAD_REQUEST , "Invalid reset request"));
+  if (!employee || !employee.isVerified || !employee.resetPasswordCode)
+    throw createError(STATUS.BAD_REQUEST, "Invalid reset request");
   // الكود منتهي الصلاحية
   if (
     !employee.resetPasswordCodeExpiresAt ||
     employee.resetPasswordCodeExpiresAt <= new Date()
   )
-    throw(createError(STATUS.BAD_REQUEST , "Current code is not valid"));
+    throw createError(STATUS.BAD_REQUEST, "Current code is not valid");
 
   if (generateHashCode(code) !== employee.resetPasswordCode) {
     employee.resetPasswordCodeAttempts++;
@@ -284,18 +283,17 @@ const resetPasswordOnce = async (email, code, newPassword) => {
   return employee;
 };
 
-const resetPasswordSrv = async (email , code , newPassword) => {
-
-  try{
-    return await resetPasswordOnce(email , code , newPassword);
-  } catch(error){
+const resetPasswordSrv = async (email, code, newPassword) => {
+  try {
+    return await resetPasswordOnce(email, code, newPassword);
+  } catch (error) {
     // هنا بالذات لو صار تعارض لازم نعيد ارسال الدالة بالبيانات الجديدة عشان ما يحسب انه في محاولة اخرى ايضاً لو دخل كود خطأ
-    if(error.name === "VersionError") return await resetPasswordOnce(email , code , newPassword);
+    if (error.name === "VersionError")
+      return await resetPasswordOnce(email, code, newPassword);
 
     throw error;
   }
-
-}
+};
 
 const loginUserServ = async (data) => {
   if (!data.email || !data.password)
@@ -340,7 +338,15 @@ const refreshTokensSrv = async (refreshToken) => {
 
   const accessToken = createAccessToken(employee._id);
 
-  return accessToken;
+  return {
+    accessToken,
+    user: {
+      id: employee._id,
+      name: employee.name,
+      email: employee.email,
+      avatar: employee.avatar,
+    },
+  };
 };
 
 module.exports = {

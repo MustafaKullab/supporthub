@@ -212,7 +212,7 @@ const loginUser = async (user) => {
     // Success message
     toast.success('تم تسجيل الدخول بنجاح', {})
 
-    router.push({ name: 'Signup' })
+    router.push({ name: 'HomePage' })
   } catch (error) {
     userError.value = getLoginErrorMessage(error)
   } finally {

@@ -345,6 +345,7 @@ const refreshTokensSrv = async (refreshToken) => {
       name: employee.name,
       email: employee.email,
       avatar: employee.avatar,
+      role: employee.role,
     },
   };
 };

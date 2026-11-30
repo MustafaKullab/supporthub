@@ -23,12 +23,6 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
-      name: 'HomePage',
-      path: '/',
-      component: () => import('@/views/HomePage.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       name: 'ForgotPassword',
       path: '/auth/forgot-password',
       component: () => import('@/views/ForgotPassword.vue'),
@@ -40,6 +34,18 @@ const router = createRouter({
       component: () => import('@/views/ResetPassword.vue'),
       meta: { guestOnly: true },
     },
+    {
+      name: 'HomePage',
+      path: '/',
+      component: () => import('@/views/HomePage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      name: 'CreateRequest',
+      path: '/create-request',
+      component: () => import('@/views/CreateRequestPage.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
@@ -48,10 +54,6 @@ router.beforeEach(async (to) => {
 
   // التأكد من حالة الجلسة قبل التنقل
   await authStore.initializeAuth()
-
-  console.log('Going to:', to.name)
-  console.log('Initialized:', authStore.initialized)
-  console.log('User:', authStore.user)
 
   // صفحة محمية والمستخدم غير مسجل
   if (to.meta.requiresAuth && !authStore.user) {

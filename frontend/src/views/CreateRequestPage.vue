@@ -18,8 +18,8 @@
                   <i class="bi bi-file-earmark-plus fs-4"></i>
                 </div>
                 <div class="text">
-                  <h2 class="m-0">إنشاء طلب دعم جديد</h2>
-                  <p class="m-0" style="color: #78859d">
+                  <h2 class="m-0 mb-1">إنشاء طلب دعم جديد</h2>
+                  <p class="m-0 fw-bold" style="color: #78859d">
                     اكتب تفاصيل المشكلة التي تواجهها لمساعدتك بأفضل شكل ممكن.
                   </p>
                 </div>
@@ -39,7 +39,7 @@
                       class="icon d-flex align-items-center justify-content-center rounded-3"
                       style="width: 30px; height: 30px; background-color: #d2e2ff; color: #0d4dc1"
                     >
-                      <i class="bi bi-file-earmark-plus"></i>
+                      <i class="bi bi-card-text"></i>
                     </div>
                     <div class="text">
                       <h6 class="m-0 mb-1">تفاصيل الطلب</h6>

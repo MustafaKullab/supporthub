@@ -22,6 +22,7 @@
               <router-link
                 :to="{ name: 'HomePage' }"
                 class="text-light text-decoration-none d-flex align-items-center gap-2 p-2 px-3 rounded fw-bold"
+                :class="{ active: route.name === 'HomePage' }"
               >
                 <div class="icon"><i class="bi bi-house"></i></div>
                 <div class="text">الرئيسية</div>
@@ -30,7 +31,8 @@
             <li class="createReq mb-2">
               <router-link
                 :to="{ name: 'CreateRequest' }"
-                class="text-light text-decoration-none d-flex align-items-center gap-2 p-2 px-3 rounded fw-bold active"
+                class="text-light text-decoration-none d-flex align-items-center gap-2 p-2 px-3 rounded fw-bold"
+                :class="{ active: route.name === 'CreateRequest' }"
               >
                 <div class="icon"><i class="bi bi-file-plus"></i></div>
                 <div class="text">إنشاء طلب جديد</div>
@@ -38,8 +40,9 @@
             </li>
             <li class="requests">
               <router-link
-                :to="{ name: 'HomePage' }"
+                :to="{ name: 'MyRequestsPage' }"
                 class="text-light text-decoration-none d-flex align-items-center gap-2 p-2 px-3 rounded fw-bold"
+                :class="{ active: route.name === 'MyRequestsPage' }"
               >
                 <div class="icon"><i class="bi bi-file-plus"></i></div>
                 <div class="text">طلباتي</div>
@@ -69,6 +72,10 @@
 
 <script setup>
 import logo from '@/assets/SupportHubLightLogo.png'
+import { useRoute } from 'vue-router'
+
+// Define route Obj
+const route = useRoute()
 </script>
 
 <style lang="scss">

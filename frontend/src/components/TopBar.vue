@@ -14,7 +14,7 @@
     <div class="d-none d-lg-block">
       <nav aria-label="breadcrumb ">
         <ol class="breadcrumb m-0">
-          <li class="breadcrumb-item">
+          <li class="breadcrumb-item fw-bold">
             <router-link
               :to="{ name: 'HomePage' }"
               class="text-decoration-none"
@@ -22,8 +22,8 @@
               >الرئيسية</router-link
             >
           </li>
-          <li class="breadcrumb-item active" aria-current="page" style="color: #174cc0">
-            إنشاء طلب دعم
+          <li class="breadcrumb-item active fw-bold" aria-current="page" style="color: #174cc0">
+            {{ route.name === 'CreateRequest' ? ' إنشاء طلب دعم' : 'طلباتي' }}
           </li>
         </ol>
       </nav>
@@ -54,6 +54,9 @@
 import { useAuthStore } from '@/stores/authStore'
 import { onMounted, ref } from 'vue'
 import logo from '@/assets/SupportHubLogo.png'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
 
 const user = ref(null)
 

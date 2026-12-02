@@ -41,12 +41,12 @@
                     <div class="icon" style="color: #034dfc">
                       <i class="bi bi-file-text fs-4"></i>
                     </div>
-                    <div class="text">{{ requests.length }} طلبات</div>
+                    <div class="text">{{ pagination.totalRequests }} طلبات</div>
                   </div>
 
                   <div v-if="isLoading" class="my-3">
                     <div
-                      v-for="n in 4"
+                      v-for="n in 8"
                       :key="n"
                       class="requestCard skeleton-card p-2 border rounded-4 shadow-sm d-flex flex-column flex-md-row flex-lg-column flex-xxl-row align-items-center justify-content-between gap-2 mb-2"
                     >
@@ -64,7 +64,7 @@
                         <div class="skeleton skeleton-date"></div>
                       </div>
 
-                      <div class="skeleton skeleton-button" style="flex-shrink: 0"></div>
+                      <div class="skeleton skeleton-button flex-shrink-0"></div>
                     </div>
                   </div>
 
@@ -83,7 +83,7 @@
                         حدث خطأ أثناء الاتصال بالخادم. يرجى التحقق من اتصالك بالانترنت وإعادة
                         المحاولة.
                       </p>
-                      <div class="CreateReq">
+                      <div class="CreateReq mb-3">
                         <button
                           class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2 text-light w-50 mx-auto rounded-pill"
                           style="background-color: #0d4dc1"
@@ -97,7 +97,7 @@
                   </div>
 
                   <div v-else-if="requests.length > 0">
-                    <div class="requests my-3" style="max-height: 625px; overflow: auto">
+                    <div class="requests my-3" style="height: 545px; overflow: auto">
                       <div
                         class="requestCard p-2 border rounded-4 shadow-sm d-flex flex-column flex-md-row flex-lg-column flex-xxl-row align-items-center justify-content-between gap-2 mb-2"
                         v-for="request of requests"
@@ -226,8 +226,85 @@
                       </div>
                     </div>
                   </div>
+
+                  <div
+                    class="pagination-skeleton d-flex align-items-center justify-content-between"
+                    v-if="isLoading"
+                  >
+                    <div class="skeleton skeleton-text schedule"></div>
+
+                    <div class="pages d-flex align-items-center gap-2">
+                      <div class="skeleton skeleton-button"></div>
+
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="skeleton skeleton-page"></div>
+                        <div class="skeleton skeleton-page"></div>
+                        <div class="skeleton skeleton-page"></div>
+                      </div>
+
+                      <div class="skeleton skeleton-button"></div>
+                    </div>
+
+                    <div class="skeleton skeleton-select"></div>
+                  </div>
+
+                  <div
+                    class="pagination d-flex flex-wrap align-items-center justify-content-center justify-content-md-between gap-3"
+                    v-else-if="!isLoading && !hasError && requests.length > 0"
+                  >
+                    <div class="schedule" v-if="!hasError">
+                      عرض {{ (pagination.page - 1) * pagination.limit + 1 }}-{{
+                        Math.min(pagination.page * pagination.limit, pagination.totalRequests)
+                      }}
+                      من {{ pagination.totalRequests }} طلباً
+                    </div>
+
+                    <div class="pages d-flex align-items-center gap-2">
+                      <div class="prevButton">
+                        <button
+                          class="btn"
+                          @click.prevent="changePage(pagination.page - 1)"
+                          :disabled="!pagination.hasPrevPage"
+                        >
+                          <i class="bi bi-arrow-right"></i>
+                        </button>
+                      </div>
+                      <div class="pages d-flex align-items-center gap-2">
+                        <button
+                          class="btn page"
+                          v-for="page of pages"
+                          :key="page"
+                          :class="page === pagination.page ? 'active' : ''"
+                          @click.prevent="changePage(page)"
+                        >
+                          {{ page }}
+                        </button>
+                      </div>
+                      <div class="nextButton">
+                        <button
+                          class="btn"
+                          @click.prevent="changePage(pagination.page + 1)"
+                          :disabled="!pagination.hasNextPage"
+                        >
+                          <i class="bi bi-arrow-left"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="changeLimit">
+                      <select
+                        class="form-select"
+                        @change.prevent="changeLimit(limit)"
+                        v-model="limit"
+                      >
+                        <option value="5" selected>5 طلبات لكل صفحة</option>
+                        <option value="10">10 طلب لكل صفحة</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
+
               <div class="col-lg-5">
                 <div class="bg-white rounded-4 border shadow-sm">
                   <div class="image">
@@ -303,7 +380,6 @@
                         </div>
                       </div>
                     </div>
-
                     <div class="CreateReq mainBtn">
                       <router-link
                         :to="{ name: 'CreateRequest' }"
@@ -328,13 +404,19 @@
 import SideBar from '@/components/SideBar.vue'
 import TopBar from '@/components/TopBar.vue'
 import MyRequestsImg from '@/assets/MyReqImg.png'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { getMyRequests } from '@/services/requestService'
 import emptyState from '@/assets/emptyState.png'
 import errorState from '@/assets/errorState.png'
 
 // Define array to store requests
 const requests = ref([])
+
+// Define pagination obj
+const pagination = ref({})
+
+// Define limit
+const limit = ref(5)
 
 // Arabic months
 const months = ref([
@@ -376,14 +458,16 @@ const isLoading = ref(false)
 const hasError = ref(false)
 
 // Function to get requests
-const getRequests = async () => {
+const getRequests = async ({ page = 1, limit = 5 } = {}) => {
   if (isLoading.value) return
 
   isLoading.value = true
   hasError.value = false
 
   try {
-    requests.value = await getMyRequests()
+    const response = await getMyRequests(page, limit)
+    requests.value = response.requests
+    pagination.value = response.pagination
   } catch (error) {
     hasError.value = true
     requests.value = []
@@ -391,6 +475,41 @@ const getRequests = async () => {
   } finally {
     isLoading.value = false
   }
+}
+
+// computed to return array of pages
+const pages = computed(() => {
+  const totalPages = Number(pagination.value?.totalPages) || 1
+  const page = Number(pagination.value?.page) || 1
+  let pagesArr = []
+
+  if (totalPages < 3) {
+    for (let p = 1; p <= totalPages; p++) {
+      pagesArr.push(p)
+    }
+  } else if (page === 1) {
+    pagesArr.push(1, 2, 3)
+  } else if (totalPages === page) {
+    pagesArr.push(page - 2)
+    pagesArr.push(page - 1)
+    pagesArr.push(page)
+  } else {
+    pagesArr.push(page - 1)
+    pagesArr.push(page)
+    pagesArr.push(page + 1)
+  }
+
+  return pagesArr
+})
+
+// Function To Change Page
+const changePage = async (page) => {
+  await getRequests({ page, limit: Number(limit.value) })
+}
+
+// Function To Change limit
+const changeLimit = async (limit) => {
+  await getRequests({ page: 1, limit })
 }
 
 onMounted(async () => {
@@ -472,15 +591,24 @@ onMounted(async () => {
   }
 }
 
+.skeleton-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
 .skeleton {
   background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite;
   border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .skeleton-title {
   width: 180px;
+  max-width: 100%;
   height: 20px;
 }
 
@@ -507,9 +635,11 @@ onMounted(async () => {
 }
 
 .skeleton-button {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
 }
 
 @keyframes skeleton-loading {
@@ -519,6 +649,65 @@ onMounted(async () => {
 
   100% {
     background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eeeeee 25%, #f8f8f8 50%, #eeeeee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 6px;
+}
+
+.skeleton-text {
+  width: 150px;
+  height: 18px;
+}
+
+.skeleton-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+}
+
+.skeleton-page {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+}
+
+.skeleton-select {
+  width: 190px;
+  height: 38px;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .pagination-skeleton {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}
+
+.pages {
+  button {
+    border: 1px solid #ccc;
+    transition: 0.3;
+    &:hover,
+    &.active {
+      border-color: #0050fb !important;
+      background-color: #0050fb !important;
+      color: white !important;
+    }
   }
 }
 </style>

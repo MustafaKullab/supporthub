@@ -1,50 +1,70 @@
 const STATUS = require("../constants/httpStatus");
-const { createRequestServ , employeeRequestsSrv , allRequestsSrv , specRequestSrv , updateStatusSrv } = require("../services/requestService");
+const {
+  createRequestServ,
+  employeeRequestsSrv,
+  allRequestsSrv,
+  specRequestSrv,
+  updateStatusSrv,
+} = require("../services/requestService");
 
-const createRequest = async (req,res) => {
-    const {title , description , priority} = req.body;
-    const employeeId = req.employee._id;
+const createRequest = async (req, res) => {
+  const { title, description, priority } = req.body;
+  const employeeId = req.employee._id;
 
-    const request = await createRequestServ({employeeId , title , description , priority});
+  const request = await createRequestServ({
+    employeeId,
+    title,
+    description,
+    priority,
+  });
 
-    return res.status(STATUS.CREATED).json({success: true , data: {request}});
-}
+  return res.status(STATUS.CREATED).json({ success: true, data: { request } });
+};
 
+const employeeRequests = async (req, res) => {
+  const employeeId = req.employee._id;
+  const { page, limit } = req.query;
 
+  const { requests, pagination } = await employeeRequestsSrv(
+    employeeId,
+    page,
+    limit
+  );
 
-const employeeRequests = async (req,res) => {
-    const employeeId = req.employee._id;
-    
-    const requests = await employeeRequestsSrv(employeeId);
-    
-    return res.status(STATUS.OK).json({success: true , data: {requests}});
-}
+  return res
+    .status(STATUS.OK)
+    .json({ success: true, data: { requests, pagination } });
+};
 
+const allRequests = async (req, res) => {
+  const requests = await allRequestsSrv();
 
-const allRequests = async (req,res) => {
-    const requests = await allRequestsSrv();
-    
-    return res.status(STATUS.OK).json({success: true , data: {requests}});
-}
+  return res.status(STATUS.OK).json({ success: true, data: { requests } });
+};
 
-const specRequest = async (req,res) => {
-    const {requestId} = req.params;
-    const employeeId = req.employee._id;
-    const role = req.employee.role;
+const specRequest = async (req, res) => {
+  const { requestId } = req.params;
+  const employeeId = req.employee._id;
+  const role = req.employee.role;
 
-    const request = await specRequestSrv(requestId,employeeId , role);
-    
-    return res.status(STATUS.OK).json({success: true , data: {request}});
-}
+  const request = await specRequestSrv(requestId, employeeId, role);
 
+  return res.status(STATUS.OK).json({ success: true, data: { request } });
+};
 
-const updateStatus = async (req,res) => {
-    const {status} = req.body;
-    const {requestId} = req.params;
-    
-    const request = await updateStatusSrv({requestId , status});
+const updateStatus = async (req, res) => {
+  const { status } = req.body;
+  const { requestId } = req.params;
 
-    return res.status(STATUS.OK).json({success: true , data: {request}});
-}
+  const request = await updateStatusSrv({ requestId, status });
 
-module.exports = {createRequest , employeeRequests , allRequests , specRequest , updateStatus};
+  return res.status(STATUS.OK).json({ success: true, data: { request } });
+};
+
+module.exports = {
+  createRequest,
+  employeeRequests,
+  allRequests,
+  specRequest,
+  updateStatus,
+};

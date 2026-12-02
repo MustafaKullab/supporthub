@@ -1,73 +1,99 @@
 const STATUS = require("../constants/httpStatus");
 const mongoose = require("mongoose");
 
-const { createRequestRep , employeeRequestsRep , allRequestsRep , specRequestRep , updateStatusRep } = require("../repositories/requestRepo");
+const {
+  createRequestRep,
+  countOfRequestsEmployeeRep,
+  employeeRequestsRep,
+  allRequestsRep,
+  specRequestRep,
+  updateStatusRep,
+} = require("../repositories/requestRepo");
 const createError = require("../utils/createError");
+const createPagination = require("../utils/createPagination.js");
 
 const createRequestServ = async (data) => {
+  if (!mongoose.Types.ObjectId.isValid(data.employeeId)) {
+    throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
+  }
 
-    if(!mongoose.Types.ObjectId.isValid(data.employeeId)){
-        throw createError(STATUS.BAD_REQUEST , "Not valid mongoId");
-    }
+  const request = await createRequestRep(data);
+  return request;
+};
 
-    const request = await createRequestRep(data);
-    return request;
-}
+const employeeRequestsSrv = async (employeeId, rawPage, rawLimit) => {
+  if (!mongoose.Types.ObjectId.isValid(employeeId)) {
+    throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
+  }
 
+  const page = rawPage === undefined ? 1 : Number(rawPage);
+  const limit = rawLimit === undefined ? 5 : Number(rawLimit);
 
-const employeeRequestsSrv = async (employeeId) => {
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 10
+  ) {
+    throw createError(STATUS.BAD_REQUEST, "Invalid pagination parameters");
+  }
 
-    if(!mongoose.Types.ObjectId.isValid(employeeId)){
-        throw createError(STATUS.BAD_REQUEST , "Not valid mongoId");
-    }
+  //   Create Pagination
+  const totalRequests = await countOfRequestsEmployeeRep(employeeId);
 
-    const requests = await employeeRequestsRep(employeeId);
-    return requests;
-}
+  const pagination = createPagination(page, limit, totalRequests);
 
+  const requests = await employeeRequestsRep(employeeId, pagination);
+  return { requests, pagination };
+};
 
 const allRequestsSrv = async () => {
-    const requests = await allRequestsRep();
-    return requests;
-}
+  const requests = await allRequestsRep();
+  return requests;
+};
 
+const specRequestSrv = async (requestId, employeeId, role) => {
+  if (!mongoose.Types.ObjectId.isValid(requestId)) {
+    throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
+  }
 
-const specRequestSrv = async (requestId , employeeId , role) => {
-     if(!mongoose.Types.ObjectId.isValid(requestId)){
-        throw createError(STATUS.BAD_REQUEST , "Not valid mongoId");
-    }
+  const request = await specRequestRep(requestId);
 
-    const request = await specRequestRep(requestId);
+  if (!request) {
+    throw createError(STATUS.NOT_FOUND, "Not Found");
+  }
 
-    if(!request){
-        throw(createError(STATUS.NOT_FOUND , "Not Found"));
-    }
+  if (String(request.employeeId) !== String(employeeId) && role !== "admin") {
+    throw createError(STATUS.NOT_FORBIDDEN, "Not allow");
+  }
 
-    if((String(request.employeeId) !== String(employeeId)) && role !== "admin"){
-        throw(createError(STATUS.NOT_FORBIDDEN , "Not allow"));
-    }
-
-    return request;
-}
+  return request;
+};
 
 const updateStatusSrv = async (data) => {
+  const statusArr = ["open", "in_progress", "resolved", "closed"];
 
-    const statusArr = ["open", "in_progress", "resolved", "closed"];
+  if (!data.status || !statusArr.includes(data.status)) {
+    throw createError(STATUS.BAD_REQUEST, "Please Enter a Valid Status");
+  }
 
-    if(!data.status || !statusArr.includes(data.status)){
-        throw(createError(STATUS.BAD_REQUEST , "Please Enter a Valid Status"));
-    }
+  if (!mongoose.Types.ObjectId.isValid(data.requestId)) {
+    throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
+  }
 
-     if(!mongoose.Types.ObjectId.isValid(data.requestId)){
-        throw createError(STATUS.BAD_REQUEST , "Not valid mongoId");
-    }
+  const request = await updateStatusRep(data);
 
-    const request = await updateStatusRep(data);
+  if (!request) {
+    throw createError(STATUS.NOT_FOUND, "Not Found");
+  }
 
-    if(!request){
-        throw(createError(STATUS.NOT_FOUND , "Not Found"));
-    }
-
-    return request;
-}
-module.exports = {createRequestServ , employeeRequestsSrv , allRequestsSrv , specRequestSrv , updateStatusSrv};
+  return request;
+};
+module.exports = {
+  createRequestServ,
+  employeeRequestsSrv,
+  allRequestsSrv,
+  specRequestSrv,
+  updateStatusSrv,
+};

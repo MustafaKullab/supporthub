@@ -11,3 +11,9 @@ export const getMyRequests = async (page, limit) => {
 
   return response?.data?.data
 }
+
+export const getRequest = async (requestId) => {
+  const response = await api.get(`/requests/${requestId}`)
+
+  return response?.data?.data
+}

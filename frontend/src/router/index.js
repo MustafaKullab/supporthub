@@ -52,6 +52,12 @@ const router = createRouter({
       component: () => import('@/views/MyRequestsPage.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      name: 'RequestDetails',
+      path: '/request-details/:requestId',
+      component: () => import('@/views/RequestDatails.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 

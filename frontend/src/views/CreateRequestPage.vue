@@ -32,7 +32,7 @@
             </div>
 
             <div class="row my-3">
-              <div class="col-lg-7 mb-3 mb-lg-0">
+              <div class="col-lg-8 mb-3 mb-lg-0">
                 <div class="detailsSection p-3 bg-white rounded-4 border shadow-sm">
                   <div class="title d-flex align-items-center gap-3">
                     <div
@@ -227,7 +227,7 @@
                   </form>
                 </div>
               </div>
-              <div class="col-lg-5">
+              <div class="col-lg-4">
                 <div class="bg-white rounded-4 border shadow-sm">
                   <div class="image">
                     <img

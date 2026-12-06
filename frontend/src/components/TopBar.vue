@@ -22,8 +22,26 @@
               >الرئيسية</router-link
             >
           </li>
-          <li class="breadcrumb-item active fw-bold" aria-current="page" style="color: #174cc0">
-            {{ route.name === 'CreateRequest' ? ' إنشاء طلب دعم' : 'طلباتي' }}
+          <li class="breadcrumb-item active fw-bold" aria-current="page">
+            <router-link
+              v-if="route.name === 'RequestDetails'"
+              :to="{ name: 'MyRequestsPage' }"
+              :class="route.name === 'RequestDetails' ? 'text-decoration-none ' : ''"
+              :style="{ color: route.name === 'RequestDetails' ? '#74829c' : '' }"
+            >
+              {{ route.name === 'CreateRequest' ? ' إنشاء طلب دعم' : 'طلباتي' }}
+            </router-link>
+            <div v-if="route.name !== 'RequestDetails'" class="d-inline">
+              {{ route.name === 'CreateRequest' ? ' إنشاء طلب دعم' : 'طلباتي' }}
+            </div>
+          </li>
+          <li
+            class="breadcrumb-item active fw-bold"
+            aria-current="page"
+            style="color: #174cc0"
+            v-if="route.name === 'RequestDetails'"
+          >
+            تفاصيل الطلب
           </li>
         </ol>
       </nav>

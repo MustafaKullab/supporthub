@@ -32,7 +32,7 @@
             </div>
 
             <div class="row my-3">
-              <div class="col-lg-7 mb-3 mb-lg-0">
+              <div class="col-lg-8 mb-3 mb-lg-0">
                 <div class="p-3 bg-white rounded-4 border shadow-sm">
                   <div
                     class="requestsCount d-flex align-items-center gap-2 py-2 px-4 ms-auto rounded-4 fw-bold"
@@ -97,13 +97,13 @@
                   </div>
 
                   <div v-else-if="requests.length > 0">
-                    <div class="requests my-3" style="height: 545px; overflow: auto">
+                    <div class="requests mt-2" style="height: 545px; overflow: auto">
                       <div
                         class="requestCard p-2 border rounded-4 shadow-sm d-flex flex-column flex-md-row flex-lg-column flex-xxl-row align-items-center justify-content-between gap-2 mb-2"
                         v-for="request of requests"
                         :key="request._id"
                       >
-                        <div class="requestNameAndDes me-auto">
+                        <div class="requestNameAndDes me-auto pe-3">
                           <div class="name fs-5 fw-bold">{{ request.title }}</div>
                           <div class="description small" style="color: #70758d">
                             {{ request.description }}
@@ -183,7 +183,7 @@
                           </div>
                         </div>
                         <div class="text-end">
-                          <button
+                          <router-link
                             class="btn rounded-pill d-flex align-items-center justify-content-center"
                             style="
                               border: none;
@@ -191,9 +191,10 @@
                               height: 35px;
                               background-color: #e7f0fe;
                             "
+                            :to="{ name: 'RequestDetails', params: { requestId: request._id } }"
                           >
                             <i class="bi bi-arrow-right"></i>
-                          </button>
+                          </router-link>
                           <div />
                         </div>
                       </div>
@@ -305,7 +306,7 @@
                 </div>
               </div>
 
-              <div class="col-lg-5">
+              <div class="col-lg-4">
                 <div class="bg-white rounded-4 border shadow-sm">
                   <div class="image">
                     <img
@@ -583,7 +584,7 @@ onMounted(async () => {
     color: #fc3846 !important;
   }
 
-  button {
+  a {
     transition: 0.3s;
     &:hover {
       background-color: #d8e6ff !important;

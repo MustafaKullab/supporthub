@@ -143,7 +143,7 @@
                             </div>
                           </div>
                           <div
-                            class="priority d-flex align-items-center gap-2"
+                            class="priorityEl d-flex align-items-center gap-2"
                             :class="request.priority"
                             style="width: 80px"
                           >
@@ -565,22 +565,22 @@ onMounted(async () => {
     color: #575f70;
   }
 
-  .priority.low {
+  .priorityEl.low {
     .icon {
       color: #04a854;
     }
   }
-  .priority.medium {
+  .priorityEl.medium {
     .icon {
       color: #0e5bea;
     }
   }
-  .priority.high {
+  .priorityEl.high {
     .icon {
       color: #fd8e07;
     }
   }
-  .priority.urgent {
+  .priorityEl.urgent {
     color: #fc3846 !important;
   }
 

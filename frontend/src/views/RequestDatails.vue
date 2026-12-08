@@ -32,8 +32,11 @@
             </div>
 
             <div class="row my-3">
-              <div class="col-lg-8 mb-3 mb-lg-0" v-if="isLoading">
-                <div class="p-3 bg-white rounded-4 border shadow-sm skeleton-wrapper">
+              <div class="col-lg-8 mb-3 mb-lg-0">
+                <div
+                  class="p-3 bg-white rounded-4 border shadow-sm skeleton-wrapper mb-3"
+                  v-if="isLoading"
+                >
                   <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
                       <div class="skeleton skeleton-icon"></div>
@@ -109,9 +112,10 @@
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="col-lg-8 mb-3 mb-lg-0" v-else-if="!isLoading && errorTitle">
-                <div class="p-3 bg-white rounded-4 border shadow-sm text-center">
+                <div
+                  class="p-3 bg-white rounded-4 border shadow-sm text-center mb-3"
+                  v-else-if="!isLoading && errorTitle"
+                >
                   <div class="image">
                     <img
                       :src="errStateReqDetailsImg"
@@ -146,10 +150,7 @@
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div class="col-lg-8 mb-3 mb-lg-0" v-else-if="request">
-                <div class="p-3 bg-white rounded-4 border shadow-sm">
+                <div class="p-3 bg-white rounded-4 border shadow-sm mb-3" v-else-if="request">
                   <div class="head d-flex align-items-center justify-content-between">
                     <div class="requestId d-flex align-items-center gap-2">
                       <div
@@ -304,9 +305,168 @@
                     </div>
                   </div>
                 </div>
+                <div
+                  class="comments p-3 bg-white rounded-4 border shadow-sm"
+                  v-if="request && !isLoading && !errorTitle"
+                >
+                  <div class="header d-flex align-items-center gap-3">
+                    <div class="icon"><i class="bi bi-chat-dots text-primary fs-5"></i></div>
+                    <div class="title">
+                      <h5 class="m-0 mb-1">التعليقات ({{ commentsArr.length }})</h5>
+                      <div class="note small m-0" style="color: #737998">
+                        تواصل مع فريق الدعم بخصوص طلبك
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="commentsContainer my-2" v-if="isLoadingComment">
+                    <div
+                      v-for="n in 3"
+                      :key="n"
+                      class="comment-skeleton d-flex align-items-center gap-3 p-2 rounded-3 mb-2 position-relative"
+                    >
+                      <div class="skeleton-icon"></div>
+
+                      <div class="flex-grow-1 skeleton-body">
+                        <div class="skeleton-name mb-2"></div>
+                        <div class="skeleton-text"></div>
+                      </div>
+
+                      <div class="skeleton-date"></div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="errorState text-center py-3 my-3 rounded-3"
+                    v-else-if="!isLoadingComment && getCommentErrorTitle"
+                    style="background-color: #feeded"
+                  >
+                    <div class="icon" style="color: #cc313c">
+                      <i class="bi bi-exclamation-circle fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold title" style="color: #54011a">{{ getCommentErrorTitle }}</h4>
+                    <div class="details" style="color: #6b0020">{{ getCommentErrorMsg }}</div>
+                    <button
+                      class="btn btn-outline-primary d-flex align-items-center justify-content-center text-center mx-auto gap-2"
+                      @click.prevent="getCommentsFunc"
+                      v-if="getCommentStatus >= 500 || !getCommentStatus"
+                    >
+                      <div class="icon"><i class="bi bi-repeat"></i></div>
+                      <div class="text">إعادة المحاولة</div>
+                    </button>
+                  </div>
+
+                  <div
+                    class="emptyState text-center py-3 my-3 rounded-3"
+                    v-else-if="!isLoadingComment && commentsArr.length === 0"
+                    style="background-color: #ecf2fd"
+                  >
+                    <div
+                      class="icon d-flex align-items-center justify-content-center mx-auto rounded-pill"
+                      style="width: 75px; height: 75px; background-color: #d0e1fe"
+                    >
+                      <i class="bi bi-chat-left-dots fs-1 text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold title">لا توجد تعليقات بعد</h4>
+                    <div class="details">كن أول من يضيف تعليقاً على هذا الطلب</div>
+                  </div>
+
+                  <div
+                    class="commentsContainer my-2"
+                    v-else-if="!isLoadingComment && commentsArr.length > 0"
+                    style="max-height: 250px; overflow: auto"
+                  >
+                    <div
+                      class="comment d-flex align-items-center justify-content-between gap-3 p-2 rounded-3 mb-2 position-relative"
+                      :style="{
+                        background:
+                          String(comment.employeeId) === String(request.employeeId)
+                            ? '#e4eefe'
+                            : '#f0f0f4',
+                      }"
+                      v-for="comment of commentsArr"
+                      :key="comment._id"
+                    >
+                      <div
+                        class="icon rounded-pill d-flex align-items-center justify-content-center border"
+                        style="width: 35px; height: 35px"
+                        :style="{
+                          backgroundColor:
+                            String(comment.employeeId) === String(request.employeeId)
+                              ? '#cadcfe'
+                              : '#e0e0e0',
+                        }"
+                      >
+                        <i
+                          class="bi fs-4 text-primary"
+                          :class="
+                            String(comment.employeeId) === String(request.employeeId)
+                              ? 'bi-person-fill'
+                              : 'bi-headset'
+                          "
+                        ></i>
+                      </div>
+                      <div class="body flex-grow-1">
+                        <div class="speeker fw-bold">
+                          {{
+                            String(comment.employeeId) === String(request.employeeId)
+                              ? 'أنت'
+                              : 'فريق الدعم'
+                          }}
+                        </div>
+                        <div class="content" style="color: #3d4a66">
+                          {{ comment.body }}
+                        </div>
+                      </div>
+                      <div
+                        class="date position-absolute small fw-bold"
+                        style="color: #616a87; left: 8px; top: 6px"
+                      >
+                        {{ formatDate(comment.createdAt) }} - {{ formatTime(comment.createdAt) }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr />
+                  <div class="addComment">
+                    <div class="mb-2">
+                      <label for="addComment" class="form-label fw-bold">إضافة تعليق</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="addComment"
+                        placeholder="اكتب تعليقك هنا..."
+                        dir="rtl"
+                        v-model="commentContent"
+                        :disabled="isSubmittingComment"
+                      />
+                    </div>
+                    <div class="sendComment mainBtn">
+                      <button
+                        class="btn d-flex align-items-center justify-content-center gap-2 text-light ms-auto"
+                        style="background-color: #0d4dc1"
+                        @click.prevent="createCommentFunc"
+                        :disabled="
+                          isSubmittingComment ||
+                          isLoadingComment ||
+                          getCommentErrorTitle ||
+                          !commentContent.trim()
+                        "
+                      >
+                        <div class="icon"><i class="bi bi-send"></i></div>
+                        <div class="text">
+                          {{ isSubmittingComment ? 'جارِ الإرسال...' : 'إرسال التعليق' }}
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="col-lg-4">
-                <div class="bg-white rounded-4 border shadow-sm">
+                <div
+                  class="bg-white rounded-4 border shadow-sm"
+                  style="position: sticky !important; top: 15px !important"
+                >
                   <div class="image">
                     <img
                       :src="requestDetailsImg"
@@ -397,6 +557,8 @@ import { onMounted, ref } from 'vue'
 import { getRequest } from '@/services/requestService'
 import requestDetailsImg from '@/assets/ReqDetailsImg.png'
 import errStateReqDetailsImg from '@/assets/errStateReqDetailsImg.png'
+import { createComment, getComments } from '@/services/commentService'
+import { toast } from 'vue-sonner'
 
 // Define route Obj
 const route = useRoute()
@@ -502,10 +664,118 @@ const getRequestFunc = async () => {
 
     const response = await getRequest(requestId)
     request.value = response.request
+    if (request.value) getCommentsFunc()
   } catch (error) {
     handleWithErrors(error)
   } finally {
     isLoading.value = false
+  }
+}
+
+// Define arr to store comments
+const commentsArr = ref([])
+
+// Define comment Loading state
+const isLoadingComment = ref(true)
+
+// Define get comments error vars
+const getCommentErrorTitle = ref('')
+const getCommentErrorMsg = ref('')
+const getCommentStatus = ref(0)
+
+// Function to handle with get comments error
+const handleWithGetCommentsErrors = (error) => {
+  getCommentStatus.value = error?.response?.status
+
+  if (getCommentStatus.value === 400) {
+    getCommentErrorTitle.value = 'طلب غير صالح'
+    getCommentErrorMsg.value = 'تعذر عرض التعليقات بسبب عدم صلاحية الطلب.'
+    return
+  }
+
+  if (getCommentStatus.value === 403) {
+    getCommentErrorTitle.value = 'لا تملك صلاحية الوصول'
+    getCommentErrorMsg.value = 'لا يمكنك الاطلاع على تعليقات هذا الطلب.'
+    return
+  }
+
+  if (getCommentStatus.value === 404) {
+    getCommentErrorTitle.value = 'الطلب غير موجود'
+    getCommentErrorMsg.value = 'لم يتم العثور على الطلب المرتبط بهذه التعليقات.'
+    return
+  }
+
+  if (getCommentStatus.value === 429) {
+    getCommentErrorTitle.value = 'محاولات كثيرة'
+    getCommentErrorMsg.value = 'يرجى الانتظار قليلاً قبل إعادة المحاولة.'
+    return
+  }
+
+  if (getCommentStatus.value >= 500) {
+    getCommentErrorTitle.value = 'تعذر تحميل التعليقات'
+    getCommentErrorMsg.value = 'حدث خطأ أثناء تحميل التعليقات. يرجى المحاولة مرة أخرى.'
+    return
+  }
+
+  getCommentErrorTitle.value = 'تعذر الاتصال بالخادم'
+  getCommentErrorMsg.value = 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.'
+}
+
+// Function to get comments
+const getCommentsFunc = async () => {
+  isLoadingComment.value = true
+  getCommentErrorTitle.value = ''
+  getCommentErrorMsg.value = ''
+  try {
+    const response = await getComments(requestId)
+    commentsArr.value = response.comments
+  } catch (error) {
+    handleWithGetCommentsErrors(error)
+  } finally {
+    isLoadingComment.value = false
+  }
+}
+
+// Define var to store body of comment
+const commentContent = ref('')
+
+// Function to handle with create comment error
+const handleWithCreateCommentErrors = (error) => {
+  const status = error?.response?.status
+
+  if (status === 400) return toast.error('محتوى التعليق غير صالح.')
+  if (status === 403) return toast.error('لا تملك صلاحية إضافة تعليق على هذا الطلب.')
+  if (status === 404) return toast.error('لم يتم العثور على الطلب.')
+  if (status === 409) return toast.error('لا يمكن إضافة التعليق في الحالة الحالية للطلب.')
+  if (status === 429) return toast.error('يرجى الانتظار قليلاً قبل إرسال تعليق آخر.')
+  if (status >= 500) return toast.error('تعذر إرسال التعليق. يرجى المحاولة مرة أخرى.')
+
+  toast.error('تحقق من اتصالك بالإنترنت وحاول مرة أخرى.')
+}
+
+// Define loading state to create comment
+const isSubmittingComment = ref(false)
+
+// Function to create comment
+const createCommentFunc = async () => {
+  if (isSubmittingComment.value || isLoadingComment.value || getCommentErrorTitle.value) return
+
+  const trimmedCommentContent = commentContent.value.trim()
+
+  if (!trimmedCommentContent) return toast.error('لا يمكن كتابة تعليق فارغ.')
+
+  isSubmittingComment.value = true
+  try {
+    const response = await createComment(requestId, trimmedCommentContent)
+
+    toast.success('تم إضافة تعليقك إلى الطلب.')
+    commentContent.value = ''
+
+    commentsArr.value.push(response.comment)
+  } catch (error) {
+    handleWithCreateCommentErrors(error)
+  } finally {
+    isSubmittingComment.value = false
   }
 }
 
@@ -678,6 +948,72 @@ onMounted(async () => {
 
   .skeleton-wrapper {
     padding: 12px !important;
+  }
+}
+
+/* Comment Skeleton */
+.comment-skeleton {
+  background: #f0f0f4;
+  min-height: 75px;
+  overflow: hidden;
+}
+
+/* Icon */
+.skeleton-icon {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+  border-radius: 50%;
+  background: #dedfe5;
+}
+
+/* Body */
+.skeleton-body {
+  padding-top: 12px;
+}
+
+.skeleton-name {
+  width: 85px;
+  height: 13px;
+  border-radius: 5px;
+  background: #dedfe5;
+}
+
+.skeleton-text {
+  width: 75%;
+  height: 12px;
+  border-radius: 5px;
+  background: #dedfe5;
+}
+
+/* Date */
+.skeleton-date {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 90px;
+  height: 10px;
+  border-radius: 5px;
+  background: #dedfe5;
+}
+
+/* Shimmer Animation */
+.comment-skeleton,
+.skeleton-icon,
+.skeleton-name,
+.skeleton-text,
+.skeleton-date {
+  background-image: linear-gradient(90deg, #e5e6eb 25%, #f5f5f7 50%, #e5e6eb 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite linear;
+}
+
+@keyframes skeleton-loading {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 </style>

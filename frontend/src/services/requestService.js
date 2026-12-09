@@ -17,3 +17,8 @@ export const getRequest = async (requestId) => {
 
   return response?.data?.data
 }
+
+export const getRequestsAdmin = async (page) => {
+  const response = await api.get('/requests', { params: { page } })
+  return response?.data?.data
+}

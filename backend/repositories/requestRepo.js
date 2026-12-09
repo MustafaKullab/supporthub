@@ -18,6 +18,12 @@ const countOfRequestsEmployeeRep = async (employeeId) => {
   return requestsCount;
 };
 
+const countOfAllRequestsRep = async () => {
+  const requestsCount = await Request.countDocuments();
+
+  return requestsCount;
+};
+
 const employeeRequestsRep = async (employeeId, pagination) => {
   const requests = Request.find({ employeeId })
     .sort({ createdAt: -1, _id: -1 })
@@ -27,8 +33,12 @@ const employeeRequestsRep = async (employeeId, pagination) => {
   return requests;
 };
 
-const allRequestsRep = async () => {
-  const requests = Request.find();
+const allRequestsRep = async (pagination) => {
+  const requests = Request.find()
+    .limit(pagination.limit)
+    .skip(pagination.skip)
+    .populate("employeeId", "name -_id")
+    .sort({ createdAt: -1, _id: -1 });
 
   return requests;
 };
@@ -55,6 +65,7 @@ const getRequestById = async (requestId) => {
 module.exports = {
   createRequestRep,
   countOfRequestsEmployeeRep,
+  countOfAllRequestsRep,
   employeeRequestsRep,
   allRequestsRep,
   specRequestRep,

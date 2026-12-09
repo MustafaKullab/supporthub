@@ -58,6 +58,12 @@ const router = createRouter({
       component: () => import('@/views/RequestDatails.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      name: 'AdminRequests',
+      path: '/admin/requests',
+      component: () => import('@/views/AdminRequestsPage.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
   ],
 })
 
@@ -72,9 +78,22 @@ router.beforeEach(async (to) => {
     return { name: 'Login' }
   }
 
-  // صفحة للضيوف والمستخدم مسجل
-  if (to.meta.guestOnly && authStore.user) {
+  if (to.meta.requiresAuth && !to.meta.requiresAdmin && authStore.user && authStore.isAdmin) {
+    return { name: 'AdminRequests' }
+  }
+
+  // موظف يحاول الدخول لصفحة الادارة
+  if (to.meta.requiresAdmin && authStore.user && !authStore.isAdmin) {
     return { name: 'HomePage' }
+  }
+
+  // صفحة للضيوف والمستخدم مسجل
+  if (to.meta.guestOnly && authStore.user && !authStore.isAdmin) {
+    return { name: 'HomePage' }
+  }
+
+  if (to.meta.guestOnly && authStore.user && authStore.isAdmin) {
+    return { name: 'AdminRequests' }
   }
 })
 

@@ -202,17 +202,19 @@ const getLoginErrorMessage = (error) => {
 
 // Function to login user
 const loginUser = async (user) => {
+  if (isLoading.value) return
+  isLoading.value = true
   try {
-    if (isLoading.value) return
-
-    isLoading.value = true
-
     await authStore.login(user.email, user.password)
 
     // Success message
     toast.success('تم تسجيل الدخول بنجاح', {})
 
-    router.push({ name: 'HomePage' })
+    if (authStore.isAdmin) {
+      router.push({ name: 'AdminRequests' })
+    } else {
+      router.push({ name: 'HomePage' })
+    }
   } catch (error) {
     userError.value = getLoginErrorMessage(error)
   } finally {

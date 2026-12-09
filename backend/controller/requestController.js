@@ -37,9 +37,12 @@ const employeeRequests = async (req, res) => {
 };
 
 const allRequests = async (req, res) => {
-  const requests = await allRequestsSrv();
+  const { page, limit } = req.query;
+  const { pagination, requests } = await allRequestsSrv(page, limit);
 
-  return res.status(STATUS.OK).json({ success: true, data: { requests } });
+  return res
+    .status(STATUS.OK)
+    .json({ success: true, data: { pagination, requests } });
 };
 
 const specRequest = async (req, res) => {

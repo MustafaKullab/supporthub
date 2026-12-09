@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const {
   createRequestRep,
   countOfRequestsEmployeeRep,
+  countOfAllRequestsRep,
   employeeRequestsRep,
   allRequestsRep,
   specRequestRep,
@@ -48,9 +49,24 @@ const employeeRequestsSrv = async (employeeId, rawPage, rawLimit) => {
   return { requests, pagination };
 };
 
-const allRequestsSrv = async () => {
-  const requests = await allRequestsRep();
-  return requests;
+const allRequestsSrv = async (pageRow, limitRow) => {
+  const page = pageRow === undefined ? 1 : Number(pageRow);
+  const limit = limitRow === undefined ? 5 : Number(limitRow);
+
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 100
+  )
+    throw createError(STATUS.BAD_REQUEST, "Invalid pagination parameters");
+
+  const totalRequests = await countOfAllRequestsRep();
+
+  const pagination = createPagination(page, limit, totalRequests);
+  const requests = await allRequestsRep(pagination);
+  return { pagination, requests };
 };
 
 const specRequestSrv = async (requestId, employeeId, role) => {

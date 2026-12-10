@@ -9,9 +9,11 @@ const {
   allRequestsRep,
   specRequestRep,
   updateStatusRep,
+  getRequestById,
 } = require("../repositories/requestRepo");
 const createError = require("../utils/createError");
 const createPagination = require("../utils/createPagination.js");
+const { findEmployeeById } = require("../repositories/authRepo.js");
 
 const createRequestServ = async (data) => {
   if (!mongoose.Types.ObjectId.isValid(data.employeeId)) {
@@ -80,7 +82,9 @@ const specRequestSrv = async (requestId, employeeId, role) => {
     throw createError(STATUS.NOT_FOUND, "Not Found");
   }
 
-  if (String(request.employeeId) !== String(employeeId) && role !== "admin") {
+  if (role === "admin") return request;
+
+  if (String(request.employeeId?._id) !== String(employeeId)) {
     throw createError(STATUS.NOT_FORBIDDEN, "Not allow");
   }
 
@@ -98,13 +102,23 @@ const updateStatusSrv = async (data) => {
     throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
   }
 
-  const request = await updateStatusRep(data);
+  const request = await getRequestById(data.requestId);
 
   if (!request) {
     throw createError(STATUS.NOT_FOUND, "Not Found");
   }
 
-  return request;
+  if (
+    (request.status === "open" && data.status === "in_progress") ||
+    (request.status === "in_progress" && data.status === "resolved") ||
+    (request.status === "resolved" && data.status === "closed") ||
+    (request.status === "resolved" && data.status === "in_progress")
+  ) {
+    const updatedRequest = await updateStatusRep(data);
+    return updatedRequest;
+  } else {
+    throw createError(STATUS.CONFLICT, "Not Allow");
+  }
 };
 module.exports = {
   createRequestServ,

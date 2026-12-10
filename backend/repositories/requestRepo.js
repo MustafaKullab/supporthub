@@ -44,7 +44,7 @@ const allRequestsRep = async (pagination) => {
 };
 
 const specRequestRep = async (requestId) => {
-  const request = Request.findById(requestId);
+  const request = Request.findById(requestId).populate("employeeId", "name");
 
   return request;
 };

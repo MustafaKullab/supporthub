@@ -6,14 +6,14 @@
         <div class="header">
           <div class="title d-flex align-items-center gap-3">
             <div
-              class="icon d-flex align-items-center justify-content-center rounded-3"
+              class="icon d-flex flex-column flex-md-row align-items-center justify-content-center rounded-3"
               style="width: 50px; height: 50px; background-color: #d2e2ff; color: #0d4dc1"
             >
               <i class="bi bi-file-text fs-4"></i>
             </div>
             <div class="text">
               <h2 class="m-0 mb-1">إدارة طلبات الدعم</h2>
-              <p class="m-0" style="color: #78859d">
+              <p class="m-0 fw-bold" style="color: #78859d; font-size: 13px">
                 عرض جميع طلبات الدعم المقدمة من الموظفين ومتابعة حالاتها.
               </p>
             </div>
@@ -246,10 +246,14 @@
                   </td>
                   <td class="actions">
                     <div class="py-3">
-                      <button class="btn d-flex align-items-center gap-2 showDetails border">
+                      <router-link
+                        :to="{ name: 'RequestDetailsAdmin', params: { requestId: request._id } }"
+                        class="btn d-flex align-items-center gap-2 showDetails border text-decoration-none"
+                        style="width: fit-content"
+                      >
                         <div class="icon" style="margin-top: 2px"><i class="bi bi-eye"></i></div>
                         <div class="text">عرض التفاصيل</div>
-                      </button>
+                      </router-link>
                     </div>
                   </td>
                 </tr>

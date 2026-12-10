@@ -1,7 +1,12 @@
 <template>
-  <div class="AdminTopBar bg-white shadow-sm border-bottom">
-    <div class="container d-flex align-items-center justify-content-between py-3">
-      <div class="logo">
+  <div
+    class="AdminTopBar shadow-sm border-bottom"
+    style="background: linear-gradient(90deg, #0b3e92 0%, #072a66 100%); position: sticky; top: 0"
+  >
+    <div
+      class="container d-flex flex-column flex-sm-row align-items-center justify-content-between py-3"
+    >
+      <div class="logo mb-2 mb-sm-0">
         <img :src="logo" alt="Logo" class="img-fluid" style="width: 150px" />
       </div>
       <div class="d-flex align-items-center">
@@ -12,15 +17,15 @@
           >
             م
           </div>
-          <div class="name">
+          <div class="name text-light">
             <div class="fw-bold">مسؤول النظام</div>
-            <div class="role small" style="color: #78859d">مسؤول</div>
+            <div class="role small" style="color: #cde0ff">مسؤول</div>
           </div>
         </div>
-        <div class="vr mx-3"></div>
-        <div class="logout">
+        <div class="vr mx-3 text-light fw-bold"></div>
+        <div class="logout mainBtn">
           <button
-            class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2"
+            class="btn btn-outline-primary text-light d-flex align-items-center justify-content-center gap-2"
           >
             <div class="icon"><i class="bi bi-box-arrow-in-right fs-5"></i></div>
             <div class="text">تسجيل الخروج</div>
@@ -32,5 +37,5 @@
 </template>
 
 <script setup>
-import logo from '@/assets/SupportHubLogo.png'
+import logo from '@/assets/SupportHubLightLogo.png'
 </script>

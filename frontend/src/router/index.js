@@ -64,6 +64,12 @@ const router = createRouter({
       component: () => import('@/views/AdminRequestsPage.vue'),
       meta: { requiresAuth: true, requiresAdmin: true },
     },
+    {
+      name: 'RequestDetailsAdmin',
+      path: '/admin/requestDetails/:requestId',
+      component: () => import('@/views/RequestDetailsAdmin.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
   ],
 })
 

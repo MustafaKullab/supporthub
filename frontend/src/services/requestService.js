@@ -22,3 +22,9 @@ export const getRequestsAdmin = async (page) => {
   const response = await api.get('/requests', { params: { page } })
   return response?.data?.data
 }
+
+export const updateStatus = async (requestId, status) => {
+  const response = await api.patch(`/requests/${requestId}/status`, { status })
+
+  return response?.data?.data
+}

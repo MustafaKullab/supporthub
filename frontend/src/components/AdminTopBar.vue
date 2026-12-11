@@ -1,7 +1,12 @@
 <template>
   <div
     class="AdminTopBar shadow-sm border-bottom"
-    style="background: linear-gradient(90deg, #0b3e92 0%, #072a66 100%); position: sticky; top: 0"
+    style="
+      background: linear-gradient(90deg, #0b3e92 0%, #072a66 100%);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    "
   >
     <div
       class="container d-flex flex-column flex-sm-row align-items-center justify-content-between py-3"

@@ -32,7 +32,7 @@
 
         <div class="row my-3 skeleton-wrapper" v-if="isLoading">
           <div class="col-lg-8 mb-3 mb-lg-0">
-            <div class="p-3 bg-white rounded-3 border">
+            <div class="p-3 bg-white rounded-3 border shadow-sm">
               <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-3">
                   <div class="skeleton skeleton-title-icon"></div>
@@ -111,7 +111,7 @@
           </div>
 
           <div class="col-lg-4">
-            <div class="p-3 bg-white rounded-3 border h-100">
+            <div class="p-3 bg-white rounded-3 border shadow-sm h-100">
               <div class="d-flex align-items-center gap-2">
                 <div class="skeleton skeleton-icon"></div>
 
@@ -142,7 +142,7 @@
         </div>
 
         <div
-          class="errorState p-3 rounded-3 border text-center mx-auto my-5"
+          class="errorState p-3 rounded-3 border shadow-sm text-center mx-auto my-5"
           style="background-color: #f6f9fd"
           v-else-if="!isLoading && getReqErrTitle"
         >
@@ -176,7 +176,7 @@
 
         <div class="row my-3" v-else>
           <div class="col-lg-8 mb-3 mb-lg-0">
-            <div class="p-3 bg-white rounded-3 border">
+            <div class="p-3 bg-white rounded-3 border shadow-sm">
               <div class="header d-flex align-items-center justify-content-between">
                 <div class="title d-flex align-items-center gap-3">
                   <div
@@ -338,7 +338,7 @@
             </div>
           </div>
           <div class="col-lg-4" v-if="request?.status !== 'closed'">
-            <div class="p-3 bg-white rounded-3 border">
+            <div class="p-3 bg-white rounded-3 border shadow-sm">
               <div class="header d-flex align-items-center gap-2">
                 <div
                   class="icon rounded d-flex align-items-center justify-content-center"
@@ -502,6 +502,275 @@
             </div>
           </div>
         </div>
+
+        <div v-if="!isLoading && !getReqErrTitle && request">
+          <div class="comments p-3 bg-white border rounded-3" v-if="isLoadingComments">
+            <div class="header d-flex align-items-center justify-content-between">
+              <div class="title d-flex align-items-center gap-2">
+                <div class="skeleton" style="width: 40px; height: 40px; border-radius: 6px"></div>
+
+                <div class="text">
+                  <div class="skeleton mb-2" style="width: 90px; height: 20px"></div>
+                  <div class="skeleton" style="width: 230px; height: 13px"></div>
+                </div>
+              </div>
+
+              <div class="skeleton" style="width: 110px; height: 35px; border-radius: 8px"></div>
+            </div>
+
+            <hr />
+
+            <div class="commentsContainer" style="max-height: 300px; overflow: hidden">
+              <div
+                class="comment d-flex justify-content-between gap-3 p-2 rounded-3 mb-2 position-relative"
+                v-for="item in 3"
+                :key="item"
+              >
+                <div class="skeleton rounded-pill" style="width: 35px; height: 35px"></div>
+
+                <div class="body flex-grow-1">
+                  <div class="speeker d-flex align-items-center gap-2">
+                    <div
+                      class="skeleton"
+                      :style="{ width: [100, 130, 90][(item - 1) % 3] + 'px', height: '16px' }"
+                    ></div>
+
+                    <div
+                      class="skeleton"
+                      style="width: 55px; height: 22px; border-radius: 5px"
+                    ></div>
+                  </div>
+
+                  <div
+                    class="skeleton p-2 mt-2 rounded-2 border"
+                    :style="{
+                      width: [100, 85, 95][(item - 1) % 3] + '%',
+                      height: [55, 45, 65][(item - 1) % 3] + 'px',
+                    }"
+                  ></div>
+                </div>
+
+                <div
+                  class="skeleton position-absolute"
+                  style="width: 120px; height: 12px; left: 8px; top: 6px"
+                ></div>
+              </div>
+            </div>
+
+            <hr />
+
+            <div class="addComment">
+              <div class="skeleton mb-2" style="width: 100px; height: 18px"></div>
+
+              <div class="d-flex align-items-center gap-2">
+                <div class="input flex-fill">
+                  <div class="skeleton" style="width: 100%; height: 38px; border-radius: 6px"></div>
+                </div>
+
+                <div class="mainBtn" style="width: fit-content">
+                  <div
+                    class="skeleton"
+                    style="width: 115px; height: 38px; border-radius: 6px"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="errorState p-3 bg-white border rounded-3 shadow-sm"
+            v-else-if="!isLoadingComments && commentTitleError"
+          >
+            <div class="header">
+              <div class="title d-flex align-items-center gap-2">
+                <div
+                  class="icon d-flex align-items-center justify-content-center rounded"
+                  style="width: 40px; height: 40px; background-color: #e8f0ff; color: #0d4dc1"
+                >
+                  <i class="bi bi-chat-left fs-5"></i>
+                </div>
+                <div class="text">
+                  <h5 class="fw-bold m-0">التعليقات</h5>
+                  <div class="describe small" style="color: #8994a9">
+                    متابعة المحادثة بين الموظف وفريق الدعم.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+            <div class="text-center">
+              <div class="image"><img :src="cloudError" alt="Error" style="width: 260px" /></div>
+              <div class="titleAndDesc">
+                <h2 class="title fw-bold">{{ commentTitleError }}</h2>
+                <div class="desc fw-bold fs-5" style="color: #5e6b89">{{ commentDescError }}</div>
+              </div>
+              <div class="buttons d-flex align-items-center gap-2 justify-content-center mt-4 mb-2">
+                <div
+                  class="retryButton mainBtn"
+                  v-if="!commentStatusError || commentStatusError >= 500"
+                >
+                  <button
+                    class="btn d-flex align-items-center gap-2 text-light"
+                    style="background-color: #0d4dc1"
+                    @click.prevent="getCommentsFunc"
+                  >
+                    <div class="icon"><i class="bi bi-arrow-repeat"></i></div>
+                    <div class="text">إعادة المحاولة</div>
+                  </button>
+                </div>
+                <div class="backToRequests">
+                  <router-link
+                    :to="{ name: 'AdminRequests' }"
+                    class="text-decoration-none d-flex align-items-center gap-2 btn"
+                  >
+                    <div class="text">العودة إلى جميع الطلبات</div>
+                    <div class="icon" style="margin-top: 3px"><i class="bi bi-arrow-left"></i></div>
+                  </router-link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="comments p-3 bg-white border rounded-3" v-else>
+            <div class="header d-flex align-items-center justify-content-between">
+              <div class="title d-flex align-items-center gap-2">
+                <div
+                  class="icon d-flex align-items-center justify-content-center rounded"
+                  style="width: 40px; height: 40px; background-color: #e8f0ff; color: #0d4dc1"
+                >
+                  <i class="bi bi-chat-left fs-5"></i>
+                </div>
+                <div class="text">
+                  <h5 class="fw-bold m-0">التعليقات</h5>
+                  <div class="describe small" style="color: #8994a9">
+                    متابعة المحادثة بين الموظف وفريق الدعم.
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="commentsCounter px-3 py-1 rounded-2 border"
+                style="background-color: #e8f0ff; color: #0d4dc1"
+              >
+                {{ comments.length || 0 }} تعليقات
+              </div>
+            </div>
+
+            <hr />
+
+            <div
+              class="commentsContainer"
+              style="max-height: 300px; overflow: auto"
+              v-if="comments.length > 0"
+            >
+              <div
+                class="comment d-flex justify-content-between gap-3 p-2 rounded-3 mb-2 position-relative"
+                v-for="comment of comments"
+                :key="comment?._id"
+              >
+                <div
+                  class="icon rounded-pill d-flex align-items-center justify-content-center border"
+                  style="width: 35px; height: 35px"
+                  :style="{
+                    backgroundColor: comment?.employeeId?.role === 'admin' ? '#cadcfe' : '#e0e0e0',
+                  }"
+                >
+                  <i
+                    class="bi fs-4 text-primary"
+                    :class="
+                      comment?.employeeId?.role === 'employee' ? 'bi-person-fill' : 'bi-headset'
+                    "
+                  ></i>
+                </div>
+                <div class="body flex-grow-1">
+                  <div class="speeker d-flex align-items-center gap-2">
+                    <div class="name fw-bold">
+                      {{
+                        comment?.employeeId
+                          ? comment?.employeeId?.role === 'employee'
+                            ? comment?.employeeId?.name
+                            : 'مسؤول النظام'
+                          : 'غير معروف'
+                      }}
+                    </div>
+                    <div
+                      class="role px-2 p rounded"
+                      :style="{
+                        backgroundColor:
+                          comment?.employeeId?.role === 'admin' ? '#d8e6ff' : '#e9edf3',
+                        color: comment?.employeeId?.role === 'admin' ? '#1b58c5' : '#5a687f',
+                      }"
+                    >
+                      {{ comment?.employeeId?.role === 'employee' ? 'موظف' : 'مسؤول' }}
+                    </div>
+                  </div>
+                  <div
+                    class="content p-2 mt-2 rounded-2 border"
+                    style="color: #3d4a66"
+                    :style="{
+                      background: comment?.employeeId?.role === 'admin' ? '#e4eefe' : '#f0f0f4',
+                    }"
+                  >
+                    {{ comment?.body }}
+                  </div>
+                </div>
+                <div
+                  class="date position-absolute small"
+                  style="color: #78859d; left: 8px; top: 6px"
+                >
+                  {{ formatDate(comment?.createdAt) }} - {{ formatTime(comment?.createdAt) }}
+                </div>
+              </div>
+            </div>
+
+            <div class="emptyState p-3 bg-white border rounded-3 text-center" v-else>
+              <div class="image">
+                <img :src="noComments" style="width: 260px" alt="No Comments Yet" />
+              </div>
+              <div class="titleAndDesc">
+                <h2 class="title fw-bold">لا توجد تعليقات بعد</h2>
+                <div class="desc fw-bold fs-5" style="color: #5e6b89">
+                  لم تتم إضافة أي تعليقات على هذا الطلب
+                </div>
+              </div>
+            </div>
+            <hr />
+
+            <div class="addComment" v-if="request.status !== 'closed'">
+              <div class="title fw-bold mb-2">إضافة تعليق</div>
+              <div class="d-flex align-items-center gap-2">
+                <div class="input flex-fill">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="اكتب تعليقك هنا..."
+                    v-model="commentContent"
+                    :disabled="isCreating"
+                  />
+                </div>
+                <div class="mainBtn" style="width: fit-content">
+                  <button
+                    class="btn d-flex align-items-center text-light"
+                    style="background-color: #0d4dc1"
+                    @click.prevent="createCommentFunc"
+                    :disabled="isCreating"
+                  >
+                    <div class="text">{{ isCreating ? 'جارِ الإضافة...' : 'إضافة تعليق' }}</div>
+                    <div class="icon"><i class="bi bi-send"></i></div>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div
+              class="closedStatus d-flex justify-content-center align-items-center gap-2 p-2 rounded-2"
+              style="background-color: #e0e5ea; color: #546071"
+              v-else
+            >
+              <div class="icon"><i class="bi bi-lock"></i></div>
+              <div class="text">لا يمكن إضافة تعليق</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -514,6 +783,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import cloudError from '@/assets/CloudErrorImg.png'
+import noComments from '@/assets/noComments.png'
+import { createComment, getComments } from '@/services/commentService'
 
 // Define route Obj
 const route = useRoute()
@@ -570,21 +841,24 @@ const handleGetRequestError = (error) => {
 
 const getRequestById = async () => {
   if (!requestId) return
+
   isLoading.value = true
   getReqErrTitle.value = ''
   getReqErrDesc.value = ''
   getReqErrStatus.value = 0
+
   try {
     const response = await getRequest(requestId)
-
     request.value = response.request
   } catch (error) {
     handleGetRequestError(error)
+    return
   } finally {
     isLoading.value = false
   }
-}
 
+  await getCommentsFunc()
+}
 // Arabic months
 const months = ref([
   'يناير',
@@ -689,6 +963,135 @@ const updateStatusFunc = async () => {
     await handleUpdateStatusError(error)
   } finally {
     isUpdating.value = false
+  }
+}
+
+// Define var to store comments
+const comments = ref([])
+
+// Define Loading state
+const isLoadingComments = ref(true)
+
+// Define title and describe comment error
+const commentTitleError = ref('')
+const commentDescError = ref('')
+const commentStatusError = ref(0)
+
+// Function to handle with get comments error
+const handleGetCommentError = (error) => {
+  commentStatusError.value = error?.response?.status
+
+  if (commentStatusError.value === 400) {
+    commentTitleError.value = 'طلب غير صالح'
+    commentDescError.value = 'معرّف طلب الدعم غير صالح.'
+    return
+  }
+
+  if (commentStatusError.value === 403) {
+    commentTitleError.value = 'الوصول مرفوض'
+    commentDescError.value = 'لا تملك صلاحية عرض تعليقات هذا الطلب.'
+    return
+  }
+
+  if (commentStatusError.value === 404) {
+    commentTitleError.value = 'الطلب غير موجود'
+    commentDescError.value = 'لم يتم العثور على طلب الدعم المطلوب.'
+    return
+  }
+
+  if (commentStatusError.value === 429) {
+    commentTitleError.value = 'محاولات كثيرة'
+    commentDescError.value = 'يرجى الانتظار قليلاً قبل إعادة المحاولة.'
+    return
+  }
+
+  if (commentStatusError.value >= 500) {
+    commentTitleError.value = 'تعذر تحميل التعليقات'
+    commentDescError.value = 'حدث خطأ أثناء تحميل تعليقات الطلب.'
+    return
+  }
+
+  commentTitleError.value = 'تعذر الاتصال بالخادم'
+  commentDescError.value = 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.'
+}
+
+// Function to get comments
+const getCommentsFunc = async () => {
+  isLoadingComments.value = true
+  commentTitleError.value = ''
+  commentDescError.value = ''
+  commentStatusError.value = 0
+
+  try {
+    const response = await getComments(requestId)
+    comments.value = response.comments
+  } catch (error) {
+    handleGetCommentError(error)
+  } finally {
+    isLoadingComments.value = false
+  }
+}
+
+// Define comment content
+const commentContent = ref('')
+
+// Define loading state
+const isCreating = ref(false)
+
+// Function to handle errors
+const handleCreateCommentError = async (error) => {
+  const status = error?.response?.status
+
+  if (status === 400) {
+    return toast.error('بيانات التعليق غير صالحة.')
+  }
+
+  if (status === 403) {
+    return toast.error('لا تملك صلاحية إضافة تعليق على هذا الطلب.')
+  }
+
+  if (status === 404) {
+    return toast.error('طلب الدعم غير موجود.')
+  }
+
+  if (status === 409) {
+    toast.error('هذا الطلب مغلق ولا يمكن إضافة تعليق عليه.')
+    return await getRequestById()
+  }
+
+  if (status === 429) {
+    return toast.error('يرجى الانتظار قليلاً قبل المحاولة مجدداً.')
+  }
+
+  if (status >= 500) {
+    return toast.error('تعذر إرسال التعليق. حاول مرة أخرى.')
+  }
+
+  return toast.error('تحقق من اتصالك بالإنترنت وحاول مرة أخرى.')
+}
+
+// Function to create comment
+const createCommentFunc = async () => {
+  if (isCreating.value) return
+
+  const content = commentContent.value.trim()
+
+  if (!content) {
+    toast.error('يرجى كتابة التعليق.')
+    isCreating.value = false
+    return
+  }
+
+  isCreating.value = true
+  try {
+    const response = await createComment(requestId, content)
+    comments.value.push(response.comment)
+    toast.success('تم إرسال التعليق بنجاح.')
+    commentContent.value = ''
+  } catch (error) {
+    await handleCreateCommentError(error)
+  } finally {
+    isCreating.value = false
   }
 }
 
@@ -852,6 +1255,45 @@ onMounted(async () => {
 
   .dates {
     flex-wrap: wrap;
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #e9edf5;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+  100% {
+    left: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .comments .header .text .skeleton:last-child {
+    max-width: 150px;
+  }
+
+  .comments .header .skeleton[style*='110px'] {
+    width: 75px !important;
+  }
+
+  .comments .commentsContainer {
+    max-height: 250px !important;
   }
 }
 </style>

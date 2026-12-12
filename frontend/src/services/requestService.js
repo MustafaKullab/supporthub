@@ -28,3 +28,8 @@ export const updateStatus = async (requestId, status) => {
 
   return response?.data?.data
 }
+
+export const getRequestsSummary = async () => {
+  const response = await api.get('/requests/my/summary')
+  return response?.data?.data
+}

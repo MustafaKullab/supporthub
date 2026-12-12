@@ -5,6 +5,7 @@ const {
   allRequestsSrv,
   specRequestSrv,
   updateStatusSrv,
+  getSummarySrv,
 } = require("../services/requestService");
 
 const createRequest = async (req, res) => {
@@ -64,10 +65,19 @@ const updateStatus = async (req, res) => {
   return res.status(STATUS.OK).json({ success: true, data: { request } });
 };
 
+const getSummary = async (req, res) => {
+  const employeeId = req.employee._id;
+
+  const data = await getSummarySrv(employeeId);
+
+  return res.status(STATUS.OK).json({ success: true, data });
+};
+
 module.exports = {
   createRequest,
   employeeRequests,
   allRequests,
   specRequest,
   updateStatus,
+  getSummary,
 };

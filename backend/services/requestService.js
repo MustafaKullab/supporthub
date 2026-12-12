@@ -10,10 +10,11 @@ const {
   specRequestRep,
   updateStatusRep,
   getRequestById,
+  getEmployeeRequestStats,
+  getRecentRequests,
 } = require("../repositories/requestRepo");
 const createError = require("../utils/createError");
 const createPagination = require("../utils/createPagination.js");
-const { findEmployeeById } = require("../repositories/authRepo.js");
 
 const createRequestServ = async (data) => {
   if (!mongoose.Types.ObjectId.isValid(data.employeeId)) {
@@ -120,10 +121,56 @@ const updateStatusSrv = async (data) => {
     throw createError(STATUS.CONFLICT, "Not Allow");
   }
 };
+
+const getSummarySrv = async (employeeId) => {
+  if (!mongoose.Types.ObjectId.isValid(employeeId)) {
+    throw createError(STATUS.BAD_REQUEST, "Not valid mongoId");
+  }
+
+  const resultStatus = {
+    openRequests: 0,
+    resolvedRequests: 0,
+    inProgressRequests: 0,
+    closedRequests: 0,
+  };
+
+  const totalRequests = await countOfRequestsEmployeeRep(employeeId);
+  const totalStatus = await getEmployeeRequestStats(employeeId);
+
+  totalStatus.forEach((status) => {
+    if (status._id === "open") {
+      resultStatus.openRequests = status.count;
+    }
+
+    if (status._id === "resolved") {
+      resultStatus.resolvedRequests = status.count;
+    }
+
+    if (status._id === "in_progress") {
+      resultStatus.inProgressRequests = status.count;
+    }
+
+    if (status._id === "closed") {
+      resultStatus.closedRequests = status.count;
+    }
+  });
+
+  const recentRequests = await getRecentRequests(employeeId);
+
+  return {
+    summary: {
+      totalRequests,
+      ...resultStatus,
+    },
+    recentRequests,
+  };
+};
+
 module.exports = {
   createRequestServ,
   employeeRequestsSrv,
   allRequestsSrv,
   specRequestSrv,
   updateStatusSrv,
+  getSummarySrv,
 };

@@ -9,7 +9,10 @@ const path = require("path");
 
 const app = express();
 
-const allowedOrigins = ["http://localhost:5173"];
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://supporthub-three.vercel.app",
+];
 
 // use cors
 app.use(

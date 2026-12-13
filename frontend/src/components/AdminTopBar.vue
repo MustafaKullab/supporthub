@@ -31,6 +31,8 @@
         <div class="logout mainBtn">
           <button
             class="btn btn-outline-primary text-light d-flex align-items-center justify-content-center gap-2"
+            type="button"
+            @click="handleLogout"
           >
             <div class="icon"><i class="bi bi-box-arrow-in-right fs-5"></i></div>
             <div class="text">تسجيل الخروج</div>
@@ -43,4 +45,14 @@
 
 <script setup>
 import logo from '@/assets/SupportHubLightLogo.png'
+import { useAuthStore } from '@/stores/authStore'
+import { useRouter } from 'vue-router'
+
+const authStore = useAuthStore()
+const router = useRouter()
+
+const handleLogout = async () => {
+  await authStore.logout()
+  await router.replace({ name: 'Login' })
+}
 </script>

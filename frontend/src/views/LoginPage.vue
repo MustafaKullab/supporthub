@@ -223,7 +223,7 @@ const loginUser = async (user) => {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .LoginCard {
   min-height: 600px;
   .imgSide {

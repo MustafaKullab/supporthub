@@ -61,8 +61,17 @@
       <div
         class="icon rounded-pill d-flex align-items-center justify-content-center fw-bold"
         style="width: 35px; height: 35px; background-color: #dce8ff; color: #0d4dc1"
+        v-if="!user.avatar"
       >
         {{ user.name.substr(0, 1) }}
+      </div>
+      <div class="img" v-else>
+        <img
+          :src="`${API_URL}/${user.avatar}`"
+          style="width: 40px; height: 40px; object-fit: cover"
+          alt="avatar"
+          class="rounded-pill"
+        />
       </div>
     </div>
   </div>
@@ -79,6 +88,8 @@ const route = useRoute()
 const user = ref(null)
 
 const authStore = useAuthStore()
+
+const API_URL = import.meta.env.VITE_API_URL
 
 onMounted(() => {
   user.value = authStore.user

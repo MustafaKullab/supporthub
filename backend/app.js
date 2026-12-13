@@ -5,33 +5,41 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 const cors = require("cors");
 const { gerenalRateLimit } = require("./utils/rateLimits");
+const path = require("path");
 
 const app = express();
 
-app.use(express.json());
-app.use(cookieParser());
-
-const allowedOrigins = [
-  "http://localhost:5173",
-];
+const allowedOrigins = ["http://localhost:5173"];
 
 // use cors
-app.use(cors({
-    origin: function(origin , callback){
-        if(!origin || allowedOrigins.includes(origin)){
-            callback(null , true);
-        } else {
-             callback(new Error("Not allowed by CORS"));
-        }
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
     },
     credentials: true,
-}));
+  })
+);
 
-// use helmet 
-app.use(helmet())
+// use helmet
+app.use(
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "cross-origin",
+    },
+  })
+);
 
-// Use rate limit 
+// Use rate limit
 app.use(gerenalRateLimit);
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(router);
 

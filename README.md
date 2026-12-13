@@ -2,6 +2,12 @@
 
 An internal IT support platform that allows employees to submit support requests and enables administrators to manage and track them.
 
+## Live Demo
+
+**Try SupportHub online:**
+
+[https://supporthub-three.vercel.app/auth/login](https://supporthub-three.vercel.app/auth/login)
+
 ## Features
 
 ### Employee
@@ -107,7 +113,7 @@ cd frontend
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file and configure:
 
 ```env
 VITE_API_URL=http://localhost:8000

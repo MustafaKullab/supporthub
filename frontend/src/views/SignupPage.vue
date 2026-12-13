@@ -349,6 +349,8 @@ const signupUser = async (user) => {
     isLoading.value = true
     const response = await authService.signup(formData)
 
+    sessionStorage.setItem('verificationEmail', response.email)
+
     toast.success('تم إنشاء حِسابك بِنَجاح.')
 
     router.push({ name: 'VerifyAccount', params: { employeeId: response.id } })
@@ -364,7 +366,7 @@ const signupUser = async (user) => {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .signupCard {
   min-height: 600px;
   .imgSide {

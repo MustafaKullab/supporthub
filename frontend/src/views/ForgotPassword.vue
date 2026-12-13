@@ -208,7 +208,7 @@ watch(email, () => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .forgotPasswordCard {
   min-height: 600px;
   .imgSide {

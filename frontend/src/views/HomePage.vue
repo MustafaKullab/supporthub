@@ -9,11 +9,19 @@
           <TopBar />
 
           <div class="content p-4">
-            <div class="header d-flex align-items-center justify-content-between">
+            <div
+              class="header d-flex flex-column flex-md-row align-items-center justify-content-between gap-3"
+            >
               <div class="title d-flex align-items-center gap-3">
                 <div
                   class="icon d-flex align-items-center justify-content-center rounded-3"
-                  style="width: 50px; height: 50px; background-color: #d2e2ff; color: #0d4dc1"
+                  style="
+                    width: 50px;
+                    height: 50px;
+                    background-color: #d2e2ff;
+                    color: #0d4dc1;
+                    flex-shrink: 0;
+                  "
                 >
                   <i class="bi bi-file-earmark-plus fs-4"></i>
                 </div>
@@ -115,7 +123,7 @@
                   </div>
                   <div class="text">
                     <div class="fw-bold fs-5">أحدث الطلبات</div>
-                    <div class="m-0 small" style="color: #8490a6">
+                    <div class="note m-0 small" style="color: #8490a6">
                       آخر ثلاثة طلبات دعم قمت بإنشائها.
                     </div>
                   </div>
@@ -191,21 +199,21 @@
               </div>
 
               <div
-                class="emptyState"
+                class="emptyState text-center"
                 v-else-if="!isLoading && !titleError && requests.length === 0"
               >
                 <div class="image">
                   <img :src="emptyStateHome" style="width: 260px" alt="Empty State" />
                 </div>
-                <div class="text">
+                <div class="text mb-2">
                   <div class="fs-4 fw-bold">لا توجد طلبات حديثة بعد</div>
                   <div class="text-muted">لم تقم بإنشاء أي طلبات دعم حتى الآن</div>
                 </div>
                 <div class="mainBtn">
                   <router-link
                     :to="{ name: 'CreateRequest' }"
-                    class="btn text-decoration-none text-light d-flex align-items-center gap-2"
-                    style="background-color: #0d4dc1"
+                    class="btn text-decoration-none text-light d-flex align-items-center gap-2 mx-auto py-1 px-2"
+                    style="background-color: #0d4dc1; width: fit-content"
                   >
                     <div class="icon" style="margin-top: 3px">
                       <i class="bi bi-file-earmark-plus fs-4"></i>
@@ -452,7 +460,10 @@ onMounted(async () => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
+td {
+  white-space: nowrap;
+}
 .status.open {
   background-color: #e8f0ff;
   color: #0050fb;
@@ -502,7 +513,23 @@ onMounted(async () => {
   vertical-align: middle;
 }
 
-/* Skeleton Base */
+.showDetails {
+  background-color: #f6f9ff;
+  color: #0d4dc1;
+  border-color: #cbdafa !important;
+  transition: 0.2s;
+  &:hover {
+    background-color: #0055ff !important;
+    color: white !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .note {
+    font-size: 11px !important;
+  }
+}
+
 .skeleton {
   position: relative;
   background-color: #edf1f7;
@@ -518,21 +545,18 @@ onMounted(async () => {
   animation: skeleton-loading 1.5s infinite;
 }
 
-/* Title */
 .skeleton-title {
   width: 75%;
   height: 18px;
   margin: 12px 0;
 }
 
-/* Status & Priority */
 .skeleton-badge {
   width: 105px;
   height: 36px;
   border-radius: 8px;
 }
 
-/* Date */
 .skeleton-date {
   width: 100px;
   height: 15px;
@@ -544,14 +568,12 @@ onMounted(async () => {
   height: 12px;
 }
 
-/* Action Button */
 .skeleton-button {
   width: 125px;
   height: 38px;
   border-radius: 6px;
 }
 
-/* Animation */
 @keyframes skeleton-loading {
   100% {
     transform: translateX(100%);

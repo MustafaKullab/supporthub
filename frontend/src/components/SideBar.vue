@@ -1,5 +1,5 @@
 <template>
-  <div class="Parent" style="position: sticky; top: 0">
+  <div class="Parent" style="position: sticky; top: 0; z-index: 1000">
     <div
       class="SideBar min-vh-100 text-center px-3 offcanvas-lg offcanvas-start"
       data-bs-scroll="true"
@@ -48,6 +48,17 @@
                 <div class="text">طلباتي</div>
               </router-link>
             </li>
+            <li class="requests">
+              <a
+                class="text-light text-decoration-none d-flex align-items-center gap-2 p-2 px-3 rounded fw-bold"
+                style="cursor: pointer"
+                type="button"
+                @click="handleLogout"
+              >
+                <div class="icon"><i class="bi bi-box-arrow-in-right fs-5"></i></div>
+                <div class="text">تسجيل الخروج</div>
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -73,6 +84,16 @@
 <script setup>
 import logo from '@/assets/SupportHubLightLogo.png'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { useRouter } from 'vue-router'
+
+const authStore = useAuthStore()
+const router = useRouter()
+
+const handleLogout = async () => {
+  await authStore.logout()
+  await router.replace({ name: 'Login' })
+}
 
 // Define route Obj
 const route = useRoute()

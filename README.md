@@ -1,82 +1,129 @@
 # SupportHub
 
-An internal IT support platform for managing employee support tickets.
+An internal IT support platform that allows employees to submit support requests and enables administrators to manage and track them.
+
+## Features
+
+### Employee
+
+- Create a new support request.
+- View personal support requests.
+- View request details and comments.
+- Track request status and priority.
+- View dashboard statistics and recent requests.
+- Manage account authentication.
+
+### Administrator
+
+- View all employee support requests.
+- View request details.
+- Update request status.
+- Communicate through request comments.
+
+### Authentication
+
+- Employee registration and login.
+- Email verification.
+- Forgot and reset password.
+- Access and refresh token handling.
+- Role-based access control.
 
 ## Tech Stack
 
-- **Frontend:** Vue 3 + Bootstrap (planned)
-- **Backend:** Node.js + Express
-- **Database:** MongoDB + Mongoose
+**Frontend**
+
+- Vue 3
+- Vue Router
+- Pinia
+- Axios
+- Bootstrap
+
+**Backend**
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT
+- Multer
+- Nodemailer
 
 ## Project Structure
 
 ```text
 supporthub/
 ├── backend/
+│   ├── controller/
+│   ├── models/
+│   ├── repositories/
+│   ├── services/
+│   ├── routes/
+│   ├── middlewares/
+│   └── utils/
+│
 ├── frontend/
-├── .gitignore
+│   └── src/
+│       ├── api/
+│       ├── assets/
+│       ├── components/
+│       ├── router/
+│       ├── services/
+│       ├── stores/
+│       └── views/
+│
 └── README.md
 ```
 
-The backend is currently under development. The frontend has not been implemented yet.
+## Installation and Setup
 
-## Backend Setup
-
-### 1. Install dependencies
+### 1. Backend
 
 ```bash
 cd backend
 npm install
 ```
 
-### 2. Configure environment variables
+Create a `.env` file based on `.env.example` and configure:
 
-Copy `backend/.env.example` to `backend/.env` and provide your own MongoDB connection string.
-
-Required variables:
-
-```dotenv
+```env
 PORT=8000
 MONGO_URI=your_mongodb_connection_string
+ACCESS_TOKEN=your_access_token_secret
+REFRESH_TOKEN=your_refresh_token_secret
 ```
 
-Never commit real credentials or the `.env` file.
-
-### 3. Start the backend
+Start the backend:
 
 ```bash
-node server.js
+npm run dev
 ```
 
-The server starts after a successful MongoDB connection.
+### 2. Frontend
 
-## Available API
+Open another terminal:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check that the API is running |
-
-Example response:
-
-```json
-{
-  "success": true
-}
+```bash
+cd frontend
+npm install
 ```
 
-## Current Progress
+Create a `.env` file:
 
-**SH-002 — Backend Foundation**
+```env
+VITE_API_URL=http://localhost:8000
+```
 
-- Express application initialized.
-- MongoDB connection configured using environment variables.
-- Basic router structure created.
-- Health check endpoint implemented and tested locally.
+Start the frontend:
 
-## Upcoming Features
+```bash
+npm run dev
+```
 
-- Employee authentication and authorization.
-- Support ticket management.
-- Ticket comments and status updates.
-- Vue frontend and API integration.
-- Automated testing.
+## Security
+
+- Environment variables are used to protect sensitive configuration.
+- Authentication uses HTTP-only cookies.
+- Protected routes enforce authentication and authorization.
+- Rate limiting is applied to API requests.
+
+**Note:** Never commit real credentials or `.env` files to the repository.

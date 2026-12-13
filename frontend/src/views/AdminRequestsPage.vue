@@ -434,7 +434,7 @@ onMounted(async () => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 td {
   white-space: nowrap;
 }

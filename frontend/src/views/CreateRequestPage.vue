@@ -9,7 +9,9 @@
           <TopBar />
 
           <div class="content p-4">
-            <div class="header d-flex align-items-center justify-content-between">
+            <div
+              class="header d-flex flex-column flex-md-row align-items-center justify-content-between gap-3"
+            >
               <div class="title d-flex align-items-center gap-3">
                 <div
                   class="icon d-flex align-items-center justify-content-center rounded-3"
@@ -426,7 +428,7 @@ const clearInputs = () => {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .backToHome {
   a {
     background-color: white !important;

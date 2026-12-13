@@ -30,10 +30,7 @@
               </div>
             </div>
 
-            <form
-              class="text-start"
-              @submit.prevent="verifyAccount(email, verificationCode)"
-            >
+            <form class="text-start" @submit.prevent="verifyAccount(email, verificationCode)">
               <label class="form-label">رمز التحقق</label>
 
               <div class="OTPCode" dir="ltr">
@@ -57,7 +54,7 @@
                 <button
                   type="button"
                   class="btn"
-                  :disabled="counter > 0 || isResending || !employee"
+                  :disabled="counter > 0 || isResending || !email"
                   :class="counter > 0 ? 'border-0' : ''"
                   :style="{
                     backgroundColor: counter === 0 ? '#013cb8' : '#f0f1f6',
@@ -105,7 +102,7 @@
                     type="submit"
                     class="btn w-100 text-light"
                     style="background-color: #0d4dc1"
-                    :disabled="isLodaing || !employee"
+                    :disabled="isLodaing || !email"
                   >
                     <div
                       v-if="!isLodaing"
@@ -251,16 +248,16 @@ const verifyAccount = async (email, code) => {
   }
 
   try {
-    if (isLodaing.value) return;
-    isLodaing.value = true;
+    if (isLodaing.value) return
+    isLodaing.value = true
 
-    await verifyAcc(email, code);
+    await verifyAcc(email, code)
 
-    toast.success('تم تفعيل الحساب بنجاح');
+    toast.success('تم تفعيل الحساب بنجاح')
 
-    router.push({ name: 'Login' });
+    router.push({ name: 'Login' })
 
-    sessionStorage.removeItem('verificationEmail');
+    sessionStorage.removeItem('verificationEmail')
   } catch (error) {
     errorStatus.value = error?.response?.data?.data?.status
   } finally {
@@ -273,7 +270,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .verifyCard {
   min-height: 600px;
 

@@ -7,7 +7,7 @@ const createCommentRep = async (data) => {
     body: data.body,
   });
 
-  comment.populate("employeeId", "_id name role");
+  await comment.populate("employeeId", "_id name role");
   return comment;
 };
 

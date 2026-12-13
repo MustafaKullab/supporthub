@@ -80,7 +80,7 @@
 <script setup>
 import { useAuthStore } from '@/stores/authStore'
 import { onMounted, ref } from 'vue'
-import logo from '@/assets/SupportHubLogo.png'
+import logo from '@/assets/supportHubLogo.png'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
